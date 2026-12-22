@@ -1,0 +1,27 @@
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Generated indexes and caches
+data/
+
+# Eval run outputs (regenerated per run)
+evals/results/*.json
+evals/results/*.md
+!evals/results/.gitkeep
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

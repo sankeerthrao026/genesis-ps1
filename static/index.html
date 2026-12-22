@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>KLH Academic Rules Assistant</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="portal-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">KL</div>
+          <div class="brand-text">
+            <h1>KLH Academic Rules Assistant</h1>
+            <p class="subtitle">Y25 B.Tech. AI &amp; DS Regulations</p>
+          </div>
+        </div>
+        <div id="status-badge" class="status-badge status-loading" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Checking status…</span>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls-bar" aria-label="Assistant settings">
+      <div class="controls-inner">
+        <div class="control-group">
+          <span class="control-label" id="lang-label">Language</span>
+          <div class="segmented" role="group" aria-labelledby="lang-label">
+            <button type="button" id="lang-en" class="seg-btn active" data-lang="en" aria-pressed="true">
+              English
+            </button>
+            <button type="button" id="lang-hi" class="seg-btn" data-lang="hi" aria-pressed="false">
+              हिन्दी (Hindi)
+            </button>
+          </div>
+        </div>
+
+        <label class="toggle-control" for="auto-speak-toggle">
+          <input type="checkbox" id="auto-speak-toggle">
+          <span class="toggle-track" aria-hidden="true">
+            <span class="toggle-thumb"></span>
+          </span>
+          <span class="toggle-label">Auto-speak responses</span>
+        </label>
+
+        <details class="api-key-details" id="api-key-details">
+          <summary class="api-key-summary">
+            <span class="key-icon" aria-hidden="true">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
+              </svg>
+            </span>
+            <span>Optional API key</span>
+          </summary>
+          <div class="api-key-panel">
+            <div class="api-key-row">
+              <label for="api-key-input" class="sr-only">Groq API Key (optional, in memory only)</label>
+              <input
+                type="password"
+                id="api-key-input"
+                class="api-key-input"
+                placeholder="gsk_… (optional)"
+                autocomplete="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+              >
+              <button type="button" id="api-key-clear" class="btn-secondary btn-compact" aria-label="Clear API key">
+                Clear
+              </button>
+            </div>
+            <p class="helper-text">Leave blank to use server <code>.env</code>. Never saved in browser storage.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <div class="banners-wrap">
+      <div id="notice-banner" class="banner banner-notice" role="status" aria-live="polite" hidden>
+        <span class="banner-text" id="notice-text"></span>
+        <button type="button" class="banner-dismiss" id="notice-dismiss" aria-label="Dismiss notice">&times;</button>
+      </div>
+
+      <div id="error-banner" class="banner banner-error" role="alert" aria-live="assertive" hidden>
+        <span class="banner-text" id="error-text"></span>
+        <button type="button" class="banner-dismiss" id="error-dismiss" aria-label="Dismiss error">&times;</button>
+      </div>
+    </div>
+
+    <main class="chat-shell">
+      <div id="chat-messages" class="chat-messages" role="log" aria-live="polite" aria-label="Conversation">
+        <section id="welcome-card" class="welcome-card" aria-label="Welcome">
+          <h2>Ask anything about Y25 B.Tech. AI &amp; DS Regulations</h2>
+          <p>
+            Answers are grounded strictly in the official regulations PDF with verified section
+            and page citations you can click to open directly.
+          </p>
+          <div id="example-chips" class="example-chips" aria-label="Example questions"></div>
+        </section>
+      </div>
+
+      <form id="chat-form" class="composer" novalidate>
+        <div class="composer-input-wrap">
+          <label for="question-input" class="sr-only">Ask a question about academic regulations</label>
+          <textarea
+            id="question-input"
+            class="composer-textarea"
+            rows="1"
+            maxlength="500"
+            placeholder="Ask about attendance, grading, credits, exams…"
+            aria-describedby="char-counter"
+          ></textarea>
+          <span id="char-counter" class="char-counter" aria-live="off">0/500</span>
+        </div>
+
+        <div class="composer-actions">
+          <button
+            type="button"
+            id="mic-btn"
+            class="icon-btn mic-btn"
+            aria-label="Voice input"
+            aria-pressed="false"
+            title="Start voice input"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+              <line x1="12" y1="19" x2="12" y2="23"></line>
+              <line x1="8" y1="23" x2="16" y2="23"></line>
+            </svg>
+          </button>
+
+          <button type="submit" id="send-btn" class="send-btn" aria-label="Send question">
+            <span class="send-label">Send</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="portal-footer">
+      <div class="footer-inner">
+        <span id="footer-models">Model info loading…</span>
+        <span class="footer-note">Responses include PDF citations — verify critical decisions against the official document.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
